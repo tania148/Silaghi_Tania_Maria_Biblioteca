@@ -24,10 +24,26 @@ namespace Biblioteca.Controllers
         }
 
         // GET: Books
-        public async Task<IActionResult> Index(string? sortOrder, string? searchString)
+        
+        public async Task<IActionResult> Index(
+            string? sortOrder,
+            string? currentFilter,
+            string? searchString,
+            int? pageNumber)
         {
+            ViewData["CurrentSort"] = sortOrder;
             ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
             ViewData["PriceSortParm"] = sortOrder == "price" ? "price_desc" : "price";
+
+            if (searchString != null)
+            {
+                pageNumber = 1;
+            }
+            else
+            {
+                searchString = currentFilter;
+            }
+
             ViewData["CurrentFilter"] = searchString;
 
             var books = _context.Book
@@ -50,19 +66,21 @@ namespace Biblioteca.Controllers
                 _ => books.OrderByDescending(b => b.Orders.Count())
             };
 
-            var rows = await books
-                .Select(b => new BookListItem(
-                    b.ID,
-                    b.Title,
-                    b.Author != null ? b.Author.FirstName + " " + b.Author.LastName : "",
-                    b.Genre != null ? b.Genre.Name : "",
-                    b.Price,
-                    b.Orders.Count()
-                ))
-                .ToListAsync();
+            var rows = books.Select(b => new BookListItem(
+                b.ID,
+                b.Title,
+                b.Author != null ? b.Author.FirstName + " " + b.Author.LastName : "",
+                b.Genre != null ? b.Genre.Name : "",
+                b.Price,
+                b.Orders.Count()
+            ));
 
-            return View(rows);
+            int pageSize = 9;
+
+            return View(await PaginatedList<BookListItem>.CreateAsync(
+                rows, pageNumber ?? 1, pageSize));
         }
+
 
         // GET: Books/Details/5
         public async Task<IActionResult> Details(int? id)
