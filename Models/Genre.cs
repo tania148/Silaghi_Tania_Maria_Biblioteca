@@ -1,4 +1,3 @@
-
 namespace Biblioteca.Models;
 
 public class Genre
@@ -7,3 +6,4 @@ public class Genre
     public string Name { get; set; } = "";
     public ICollection<Book> Books { get; set; } = [];
 }
+
