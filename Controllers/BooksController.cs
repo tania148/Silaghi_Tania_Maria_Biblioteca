@@ -34,6 +34,7 @@ namespace Biblioteca.Controllers
             ViewData["CurrentSort"] = sortOrder;
             ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
             ViewData["PriceSortParm"] = sortOrder == "price" ? "price_desc" : "price";
+            ViewData["AuthorSortParm"] = sortOrder == "author" ? "author_desc" : "author";
 
             if (searchString != null)
             {
@@ -63,6 +64,8 @@ namespace Biblioteca.Controllers
                 "title_desc" => books.OrderByDescending(b => b.Title),
                 "price" => books.OrderBy(b => b.Price),
                 "price_desc" => books.OrderByDescending(b => b.Price),
+                "author" => books.OrderBy(b => b.Author!.LastName).ThenBy(b => b.Author!.FirstName).ThenBy(b => b.Title),
+                "author_desc" => books.OrderByDescending(b => b.Author!.LastName).ThenByDescending(b => b.Author!.FirstName).ThenBy(b => b.Title),
                 _ => books.OrderByDescending(b => b.Orders.Count())
             };
 

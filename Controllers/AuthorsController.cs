@@ -29,16 +29,26 @@ namespace Biblioteca.Controllers
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
             var author = await _context.Author
-                .FirstOrDefaultAsync(m => m.ID == id);
+                .Include(a => a.Books)
+                    .ThenInclude(b => b.Genre)
+                .Include(a => a.Books)
+                    .ThenInclude(b => b.Orders)
+                .FirstOrDefaultAsync(a => a.ID == id);
+
             if (author == null)
-            {
                 return NotFound();
-            }
+
+            var books = _context.Book.Where(b => b.AuthorID == id);
+
+            ViewBag.TotalOrders = await books
+                .SelectMany(b => b.Orders)
+                .CountAsync();
+
+            ViewBag.FirstYear = await books.MinAsync(b => (int?)b.Year);
+            ViewBag.LastYear = await books.MaxAsync(b => (int?)b.Year);
 
             return View(author);
         }

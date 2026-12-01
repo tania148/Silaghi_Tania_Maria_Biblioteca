@@ -30,7 +30,13 @@
                     Title
                 </a>
             </th>
-            <th>Author</th>
+            <th>
+                <a asp-action="Index"
+                asp-route-sortOrder="@ViewData["AuthorSortParm"]"
+                asp-route-currentFilter="@ViewData["CurrentFilter"]">
+                    Author
+                </a>
+            </th>
             <th>Genre</th>
             <th>
                 <a asp-action="Index"

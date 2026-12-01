@@ -1,37 +1,39 @@
-
 @model Biblioteca.Models.Author
 
 @{
     ViewData["Title"] = "Details";
 }
 
-<h1>Details</h1>
+<h1>Detalii autor</h1>
 
-<div>
-    <h4>Author</h4>
-    <hr />
-    <dl class="row">
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.FirstName)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.FirstName)
-        </dd>
-        <dt class="col-sm-2">
-            @Html.DisplayNameFor(model => model.LastName)
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.LastName)
-        </dd>
-        <dt class="col-sm-2">
-            FullName
-        </dt>
-        <dd class="col-sm-10">
-            @Html.DisplayFor(model => model.FullName)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.ID">Edit</a> |
-    <a asp-action="Index">Back to List</a>
-</div>
+<h4>@Model.FirstName @Model.LastName</h4>
+
+<p>Total comenzi: @ViewBag.TotalOrders</p>
+<p>Prima publicare: @ViewBag.FirstYear</p>
+<p>Ultima publicare: @ViewBag.LastYear</p>
+
+<h4>Cărți</h4>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Titlu</th>
+            <th>Gen</th>
+            <th>Preț</th>
+            <th>Număr comenzi</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var book in Model.Books)
+        {
+            <tr>
+                <td>@book.Title</td>
+                <td>@book.Genre?.Name</td>
+                <td>@book.Price</td>
+                <td>@book.Orders.Count</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a asp-action="Index">Înapoi la listă</a>
