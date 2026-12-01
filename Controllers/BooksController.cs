@@ -24,19 +24,42 @@ namespace Biblioteca.Controllers
         }
 
         // GET: Books
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? sortOrder, string? searchString)
         {
-            var sw = System.Diagnostics.Stopwatch.StartNew();
+            ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
+            ViewData["PriceSortParm"] = sortOrder == "price" ? "price_desc" : "price";
+            ViewData["CurrentFilter"] = searchString;
 
-            var rows = await _context.Book
-                .Select(b => new BookRow(
+            var books = _context.Book
+                .Include(b => b.Author)
+                .Include(b => b.Genre)
+                .Include(b => b.Orders)
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(searchString))
+            {
+                books = books.Where(b => b.Title.Contains(searchString));
+            }
+
+            books = sortOrder switch
+            {
+                "title" => books.OrderBy(b => b.Title),
+                "title_desc" => books.OrderByDescending(b => b.Title),
+                "price" => books.OrderBy(b => b.Price),
+                "price_desc" => books.OrderByDescending(b => b.Price),
+                _ => books.OrderByDescending(b => b.Orders.Count())
+            };
+
+            var rows = await books
+                .Select(b => new BookListItem(
+                    b.ID,
                     b.Title,
-                    b.Author!.FirstName + " " + b.Author.LastName,
-                    b.Orders.Count
+                    b.Author != null ? b.Author.FirstName + " " + b.Author.LastName : "",
+                    b.Genre != null ? b.Genre.Name : "",
+                    b.Price,
+                    b.Orders.Count()
                 ))
                 .ToListAsync();
-
-            _logger.LogInformation("Index: {Ms} ms", sw.ElapsedMilliseconds);
 
             return View(rows);
         }
