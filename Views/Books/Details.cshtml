@@ -47,6 +47,24 @@
             @Html.DisplayFor(model => model.Genre.ID)
         </dd>
     </dl>
+    <h4>Orders</h4>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>Order Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var order in Model.Orders.OrderByDescending(o => o.OrderDate))
+            {
+                <tr>
+                    <td>@order.Customer.Name</td>
+                    <td>@order.OrderDate.ToString("yyyy-MM-dd")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </div>
 <div>
     <a asp-action="Edit" asp-route-id="@Model?.ID">Edit</a> |
