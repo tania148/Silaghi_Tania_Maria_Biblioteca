@@ -16,6 +16,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<LibraryContext>();
     db.Database.Migrate();          // aplică migrările (înlocuiește Update-Database)
     LibrarySeed.Seed(db);
+    BulkImport.Run(db, Path.Combine(app.Environment.ContentRootPath, "Data", "carti_10000.csv")); // cod nou
 }
 
 
