@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 namespace Biblioteca.Models;
+using System.ComponentModel.DataAnnotations;
 public class Book
 {
     public int ID { get; set; }
+    [StringLength(200)]
     public string Title { get; set; } = "";
     public int Year { get; set; }
-    [Precision(10, 2)]                       // using Microsoft.EntityFrameworkCore;
+    [Precision(10, 2)]                       
     public decimal Price { get; set; }
     public string? Description { get; set; }
  

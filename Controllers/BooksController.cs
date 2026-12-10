@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Biblioteca.Data;
 using Biblioteca.Models;
 using Microsoft.Extensions.Logging;
+using System.Diagnostics;
 
 namespace Biblioteca.Controllers
 {
@@ -16,13 +17,17 @@ namespace Biblioteca.Controllers
     {
         private readonly LibraryContext _context;
         private readonly ILogger<BooksController> _logger;
+        private readonly BookLoader _loader;
+        private readonly QueryCounter _counter;
 
-        public BooksController(LibraryContext context, ILogger<BooksController> logger)
+        public BooksController(LibraryContext context, ILogger<BooksController> logger,
+            BookLoader loader, QueryCounter counter)
         {
             _context = context;
             _logger = logger;
+            _loader = loader;
+            _counter = counter;
         }
-
         // GET: Books
         
         public async Task<IActionResult> Index(
@@ -48,9 +53,6 @@ namespace Biblioteca.Controllers
             ViewData["CurrentFilter"] = searchString;
 
             var books = _context.Book
-                .Include(b => b.Author)
-                .Include(b => b.Genre)
-                .Include(b => b.Orders)
                 .AsQueryable();
 
             if (!string.IsNullOrEmpty(searchString))
@@ -80,8 +82,25 @@ namespace Biblioteca.Controllers
 
             int pageSize = 9;
 
-            return View(await PaginatedList<BookListItem>.CreateAsync(
-                rows, pageNumber ?? 1, pageSize));
+            _counter.Reset();
+            var sw = Stopwatch.StartNew();
+            var list = await PaginatedList<BookListItem>.CreateAsync(rows, pageNumber ?? 1, pageSize);
+            sw.Stop();
+
+            ViewData["LoadMs"] = sw.Elapsed.TotalMilliseconds;
+            ViewData["LoadQueries"] = _counter.Count;
+
+            return View(list);
+        }
+
+        // GET: Books/Benchmark
+        // GET: Books/Benchmark?strategy=select&runs=3
+        public async Task<IActionResult> Benchmark(string? strategy, int runs = 3)
+        {
+            var results = await _loader.RunBenchmarkAsync(runs, strategy);
+            var text = string.Join("\n", results.Select(r =>
+                $"{r.Label}: {r.Books} cărți, {r.Ms:F1} ms (medie), {r.Queries} interogări"));
+            return Content(text, "text/plain; charset=utf-8");
         }
 
 

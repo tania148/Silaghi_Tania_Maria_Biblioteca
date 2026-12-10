@@ -69,7 +69,8 @@ namespace Biblioteca.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<int>("Year")
                         .HasColumnType("int");
@@ -79,6 +80,8 @@ namespace Biblioteca.Migrations
                     b.HasIndex("AuthorID");
 
                     b.HasIndex("GenreID");
+
+                    b.HasIndex("Title");
 
                     b.ToTable("Book");
                 });

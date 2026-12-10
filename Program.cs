@@ -3,8 +3,14 @@ using Microsoft.Extensions.DependencyInjection;
 using Biblioteca.Data;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddDbContext<LibraryContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("LibraryContext") ?? throw new InvalidOperationException("Connection string 'LibraryContext' not found.")));
+builder.Services.AddSingleton<QueryCounter>();
+builder.Services.AddDbContext<LibraryContext>((sp, options) =>
+    options.UseSqlServer(
+            builder.Configuration.GetConnectionString("LibraryContext")
+                ?? throw new InvalidOperationException("Connection string 'LibraryContext' not found."),
+            sql => sql.CommandTimeout(300))
+        .AddInterceptors(sp.GetRequiredService<QueryCounter>()));
+builder.Services.AddScoped<BookLoader>();
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();

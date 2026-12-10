@@ -11,4 +11,10 @@ public class LibraryContext(DbContextOptions<LibraryContext> options) : DbContex
     public DbSet<Publisher> Publisher { get; set; } = default!;
     public DbSet<Customer> Customer { get; set; } = default!;
     public DbSet<Order> Order { get; set; } = default!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<Book>().HasIndex(b => b.Title);
+    }
 }
