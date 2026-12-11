@@ -52,8 +52,7 @@ namespace Biblioteca.Controllers
 
             ViewData["CurrentFilter"] = searchString;
 
-            var books = _context.Book
-                .AsQueryable();
+            var books = _context.Book.AsQueryable();
 
             if (!string.IsNullOrEmpty(searchString))
             {

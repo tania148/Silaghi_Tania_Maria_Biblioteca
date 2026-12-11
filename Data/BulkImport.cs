@@ -2,7 +2,7 @@ using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Biblioteca.Models;
 
-namespace Biblioteca.Data;   // la fel ca în LibrarySeed.cs
+namespace Biblioteca.Data; 
 
 public class CsvRow
 {
@@ -19,13 +19,13 @@ public static class BulkImport
 {
     public static void Run(LibraryContext db, string csvPath)
     {
-        if (db.Book.Count() >= 5000) return;          // deja importat
+        if (db.Book.Count() >= 5000) return;          // daca sunt deja multe un mai importa
 
-        var rows = ReadRows(csvPath);
+        var rows = ReadRows(csvPath);       //citeste fisierul
 
-        var rnd = new Random(42);                      // seed fix: aceleași date la fiecare rulare
-
-        var authors = db.Author.AsEnumerable()
+        var rnd = new Random(42);             //face numerele aleatoare sa fie aceleasi la fiecare rulare
+        
+        var authors = db.Author.AsEnumerable()             //dictionare 
             .GroupBy(a => (a.FirstName, a.LastName))
             .ToDictionary(g => g.Key, g => g.First());
         var genres = db.Genre.AsEnumerable()
@@ -86,7 +86,7 @@ public static class BulkImport
         db.SaveChanges();
     }
 
-    private static List<CsvRow> ReadRows(string path)
+    private static List<CsvRow> ReadRows(string path)  
     {
         var table = ParseCsv(path).Where(r => r.Count > 1).ToList();
         var h = table[0].Select(x => x.Trim()).ToList();
@@ -107,7 +107,7 @@ public static class BulkImport
         }).ToList();
     }
 
-    private static List<List<string>> ParseCsv(string path)
+    private static List<List<string>> ParseCsv(string path) //parcurge textul carecter cu caracter
     {
         var rows = new List<List<string>>();
         var row = new List<string>();

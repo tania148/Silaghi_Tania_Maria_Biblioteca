@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Biblioteca.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+
 builder.Services.AddSingleton<QueryCounter>();
 builder.Services.AddDbContext<LibraryContext>((sp, options) =>
     options.UseSqlServer(
